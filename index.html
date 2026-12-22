@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Folio — PDF Flipbook</title>
+<link rel="stylesheet" href="style.css">
+<header><strong><svg viewBox="0 0 32 32" width="34" fill="#ea5937"><path d="M1 5q8 0 14 6v19Q10 25 1 25zM17 11q5-6 14-6v20q-8 0-14 5zM9 1l10 4-3 4-7-5z"/></svg>Folio</strong>
+<span id="nameplate">The Art of Stillness.pdf</span>
+<button id="share" hidden><i data-icon="M8 10l8-5M8 14l8 5M8 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 4a3 3 0 1 1-6 0 3 3 0 1 1 6 0M22 20a3 3 0 1 1-6 0 3 3 0 1 1 6 0"></i>Share</button>
+<button id="upload"><i data-icon="M12 16V3m-5 5 5-5 5 5M4 14v6h16v-6"></i>Upload PDF</button><input hidden type="file" accept=".pdf,application/pdf" id="file"></header>
+<main><button id="prev" title="Previous page"></button><div id="stage"><div id="book"></div></div><button id="next" title="Next page"></button></main>
+<footer><nav>
+<button id="back" title="Previous page"></button><input id="page" aria-label="Page number" inputmode="numeric"><span id="total"></span><button id="forward" title="Next page"></button>
+<b></b><button id="minus" title="Zoom out" data-icon="M5 12h14"></button><button id="zoom" title="Reset zoom">100%</button><button id="plus" title="Zoom in" data-icon="M5 12h14M12 5v14"></button>
+<b></b><button id="full" title="Toggle fullscreen" data-icon="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"></button></nav>
+<small>Drop a PDF anywhere or use Upload PDF</small></footer>
+<output hidden></output>
+<dialog id="sharing" aria-labelledby="heading">
+<button id="dismiss" aria-label="Close">×</button>
+<h2 id="heading">Share flipbook</h2>
+<p id="filename"></p>
+<section id="publish"></section>
+<section id="ready" hidden>
+<p>Anyone with this link can read the book and download the PDF.</p>
+<input id="link" readonly aria-label="Flipbook link">
+<button id="copy">Copy link</button>
+</section>
+<p role="status" id="status"></p>
+</dialog>
+<script type="module" src="reader.js"></script></html>

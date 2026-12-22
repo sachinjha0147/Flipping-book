@@ -1,0 +1,39 @@
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse,#f7f6f2,#e6e5e0);color:#212624;font:14px Arial,sans-serif;height:100dvh;display:grid;grid-template-rows:auto 1fr auto}
+header,nav,strong,button,footer{display:flex;align-items:center;justify-content:center}
+header{background:#fff;padding:16px 4%;justify-content:space-between;border-bottom:1px solid #ddd}
+strong{font:bold 29px Georgia;letter-spacing:-1px;gap:9px}
+#nameplate{position:absolute;left:50%;transform:translateX(-50%);max-width:40%;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;color:#565956}
+button{border:none;background:transparent;color:inherit;cursor:pointer;height:38px;min-width:36px;border-radius:8px;font:inherit}
+button:hover{background:#eee}button:disabled{opacity:.36;cursor:default}
+#upload{background:#df4b29;color:white;padding:0 18px;gap:9px;font-weight:bold;height:42px;border-radius:10px}#upload:hover{background:#be391d}i{display:flex}
+main{position:relative;min-height:0}#stage{position:absolute;inset:0;overflow:clip;display:flex;padding:30px 8%;touch-action:pan-y}
+#book{margin:auto;flex:none;position:relative;cursor:pointer}
+.leaf{position:absolute;top:0;height:100%;width:50%}
+.leaf{box-shadow:0 2px 0 #bbb,0 4px #fff,0 6px #bbb,0 8px #eee,0 14px 24px #29231847,0 24px 48px #29231825;background:white;overflow:hidden;backface-visibility:hidden}
+canvas{width:100%;height:100%;object-fit:contain}
+.leaf:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#35271450, #35271416 4%,transparent 12%,#ffffff0a 96%,#0001)}
+.left:after{transform:scaleX(-1)}
+.turn{position:absolute;inset:-6% 0;width:100%;height:112%}#stage.zoomed{overflow:auto;scrollbar-width:none}body{overflow:hidden}
+main button{position:absolute;top:50%;transform:translateY(-50%);background:white;width:46px;height:46px;border-radius:50%;box-shadow:0 2px 8px #0001;z-index:4}
+#prev{left:3%}#next{right:3%}
+footer{flex-direction:column;gap:14px;padding:8px 0 19px}
+nav{background:white;border-radius:15px;padding:7px;box-shadow:0 4px 16px #0001;gap:3px}
+#page{border:1px solid #ddd;border-radius:6px;width:43px;height:30px;text-align:center;font:inherit}
+#total,small{color:#646764}b{height:20px;border-left:1px solid #ddd;margin:0 7px}
+output{position:fixed;top:15%;left:50%;transform:translateX(-50%);padding:14px;background:#222;color:white;border-radius:10px;z-index:9}
+@media(max-width:700px){main button,#nameplate{display:none}#stage{padding:20px 5%}nav{gap:0;padding:4px}b{margin:0 3px}header{padding:10px 4%}button{min-width:31px}footer{padding-bottom:12px}}
+[hidden]{display:none!important}
+#share{margin-left:auto;margin-right:12px;gap:7px;border:1px solid #ddd;padding:0 14px;height:42px}
+#nameplate{max-width:32%}
+dialog{border:none;border-radius:18px;padding:24px;width:min(430px,94vw);color:inherit;box-shadow:0 12px 50px #0003}
+dialog::backdrop{background:#18232166}
+dialog h2{font: bold 25px Georgia;margin:4px 0 16px}
+#dismiss{float:right;font-size:25px}
+dialog p{line-height:1.5;overflow-wrap:anywhere}
+#filename{font-weight:bold}
+dialog input{width:100%;border:1px solid #bbb;padding:12px;border-radius:8px;font:inherit}
+dialog a{color:#974024}
+dialog button:not(#dismiss){background:#cc4325;color:white;width:100%;margin-top:12px}
+#status{margin-bottom:0;color:#874020}
+@media(max-width:950px){#nameplate{display:none}}
+@media(max-width:460px){#share,#upload{padding:0 9px;font-size:13px}#share{margin-right:6px}#share i{display:none}strong{font-size:22px;gap:4px}}
