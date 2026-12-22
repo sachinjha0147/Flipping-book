@@ -129,8 +129,8 @@ function refreshDialog(){
  $('#publish').hidden=!!shared
  $('#ready').hidden=!shared
  $('#link').value=shared?location.origin+location.pathname+'?book='+shared:''
- $('#send').disabled=current.size>10485760
- statusLine.textContent=$('#send').disabled?'Only PDFs up to 10 MB can be published.':''
+ $('#send').disabled=current.size>20 * 1024 * 1024
+ statusLine.textContent=$('#send').disabled?'Only PDFs up to 20 MB can be published.':''
 }
 $('#share').onclick=()=>{refreshDialog();dialog.showModal()}
 $('#dismiss').onclick=()=>dialog.close()
@@ -143,7 +143,7 @@ $('#send').onclick=async()=>{
    const id=await response.text()
    if(current!==file)return
    if(!response.ok||!/^[a-f0-9]{64}$/.test(id)){
-     statusLine.textContent=({413:'Maximum size is 10 MB.',429:'Please wait a minute and retry.',507:'Public storage is full.',400:'Please select a valid PDF.'})[response.status]||'Publishing failed. Please retry.'
+     statusLine.textContent=({413:'Maximum size is 20 MB.',429:'Please wait a minute and retry.',507:'Public storage is full.',400:'Please select a valid PDF.'})[response.status]||'Publishing failed. Please retry.'
      return
    }
    shared=id
