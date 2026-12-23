@@ -9,15 +9,15 @@ for(const el of document.querySelectorAll('button,i')){
  if(['next','forward'].includes(el.id))path='M9 5l7 7-7 7'
  if(path)el.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
 }
-let doc,count=8,index=0,ratio=10/13,scale=1,views=[],position=0,busy=false,timer
+let doc,count=8,index=0,ratio=10/13,scale=.6,views=[],position=0,busy=false,timer
 
 let single=false,fit=false,redraw
-function narrow(){return !!doc && innerWidth<1000}
+function narrow(){return innerWidth<1000}
 function pageWidth(){
  const room=stage.clientWidth-(innerWidth<=700?24:160)
  const available=Math.max(100,Math.floor(room/(single?1:2)))
  const whole=Math.max(80,Math.floor((stage.clientHeight-36)*ratio))
- const base=fit||!doc?Math.min(available,whole):Math.min(available,Math.max(850,whole))
+ const base=fit?Math.min(available,whole):Math.min(available,Math.max(850,whole))
  return Math.round(base*scale)
 }
 function layout(){
@@ -28,13 +28,12 @@ function layout(){
  $('#zoom').textContent=Math.round(scale*100)+'%'
  $('#fit').setAttribute('aria-pressed',String(fit))
  $('#fit').title=fit?'Fit to width':'Fit whole page'
- stage.classList.toggle('zoomed',!!doc||scale>1)
+ stage.classList.toggle('zoomed',true)
  stage.style.touchAction=scale>1?'auto':'pan-y'
 }
 function refresh(){
  layout()
  clearTimeout(redraw)
- if(!doc)return
  redraw=setTimeout(()=>{
    if(busy)return refresh()
    const changed=single!==narrow()
@@ -125,9 +124,35 @@ book.onpointerup=e=>{
 function zoom(z){scale=Math.max(.5,Math.min(3,z));refresh();stage.scrollLeft=(stage.scrollWidth-stage.clientWidth)/2}
 $('#minus').onclick=()=>zoom(scale-.25)
 $('#plus').onclick=()=>zoom(scale+.25)
-$('#zoom').onclick=()=>zoom(1)
-$('#fit').onclick=()=>{fit=!fit;zoom(1);stage.scrollTop=0}
-$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+
+const full=$('#full')
+let prior={scale:.6,fit:false}
+function isFull(){return !!document.fullscreenElement||document.body.classList.contains('expanded')}
+function defaultZoom(){return isFull() ? .75 : .6}
+$('#zoom').onclick=()=>{fit=false;zoom(defaultZoom())}
+$('#fit').onclick=()=>{fit=!fit;zoom(fit?1:defaultZoom());stage.scrollTop=0}
+function syncFull(){
+ const active=isFull()
+ if(active){prior={scale,fit};fit=false}
+ else fit=prior.fit
+ full.title=active?'Exit fullscreen':'Enter fullscreen'
+ full.setAttribute('aria-pressed',String(active))
+ document.body.classList.toggle('reading',active)
+ zoom(active ? .75 : prior.scale)
+ stage.scrollTop=0
+}
+document.addEventListener('fullscreenchange',syncFull)
+full.onclick=async()=>{
+ if(document.fullscreenElement)return document.exitFullscreen()
+ if(document.body.classList.contains('expanded')){
+   document.body.classList.remove('expanded');syncFull();return
+ }
+ try{await document.documentElement.requestFullscreen()}
+ catch{document.body.classList.add('expanded');syncFull()}
+}
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&document.body.classList.contains('expanded')&&!dialog.open)full.click()
+})
 window.onresize=refresh
 async function openFile(file,id=''){
  if(!file)return
@@ -137,7 +162,7 @@ async function openFile(file,id=''){
  const task=pdf.getDocument({data:await file.arrayBuffer(),isEvalSupported:false})
  task.onPassword=update=>{const pass=prompt('PDF password');update(pass||new Error('Password required'))}
  const next=await task.promise,v=(await next.getPage(1)).getViewport({scale:1})
- doc?.destroy();doc=next;count=doc.numPages;ratio=v.width/v.height;scale=1
+ doc?.destroy();doc=next;count=doc.numPages;ratio=v.width/v.height;scale=defaultZoom();prior={scale:.6,fit:false}
  current=file
  shared=id
  $('#share').hidden=false
