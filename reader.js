@@ -143,6 +143,7 @@ function syncFull(){
 }
 document.addEventListener('fullscreenchange',syncFull)
 full.onclick=async()=>{
+ full.classList.add('hint-dismissed')
  if(document.fullscreenElement)return document.exitFullscreen()
  if(document.body.classList.contains('expanded')){
    document.body.classList.remove('expanded');syncFull();return
