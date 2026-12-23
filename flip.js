@@ -2,7 +2,7 @@
 export function flip(book,old,fresh,dir,from,to){
  const surface=document.createElement('canvas')
  const density=Math.min(2,devicePixelRatio,3000/book.clientWidth)
- const w=Math.round(book.clientWidth*density/2),h=Math.round(book.clientHeight*density)
+ const w=Math.round(book.clientWidth*density/(book.classList.contains("single")?1:2)),h=Math.round(book.clientHeight*density)
  surface.width=2*w
  surface.height=Math.ceil(h*1.12)
  surface.className='turn'

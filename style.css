@@ -37,3 +37,13 @@ dialog button:not(#dismiss){background:#cc4325;color:white;width:100%;margin-top
 #status{margin-bottom:0;color:#874020}
 @media(max-width:950px){#nameplate{display:none}}
 @media(max-width:460px){#share,#upload{padding:0 9px;font-size:13px}#share{margin-right:6px}#share i{display:none}strong{font-size:22px;gap:4px}}
+
+#stage{padding:12px 80px 24px;overflow-anchor:none}
+#book.single .leaf{width:100%}
+#book.single .turn{width:200%;left:-50%}
+#book:has(.turn){overflow:clip;overflow-clip-margin:12px}
+#fit[aria-pressed=true]{background:#ffe8df;color:#b93417}
+.leaf canvas{display:block}
+.leaf:after{background:linear-gradient(90deg,#35271433,transparent 5%)}
+@media(max-width:700px){#stage{padding:12px 12px 24px}}
+@media(max-width:370px){nav button{min-width:26px;padding:0 2px}nav b{margin:0 1px}#page{width:34px}}

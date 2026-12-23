@@ -10,12 +10,37 @@ for(const el of document.querySelectorAll('button,i')){
  if(path)el.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg>'
 }
 let doc,count=8,index=0,ratio=10/13,scale=1,views=[],position=0,busy=false,timer
+
+let single=false,fit=false,redraw
+function narrow(){return !!doc && innerWidth<1000}
+function pageWidth(){
+ const room=stage.clientWidth-(innerWidth<=700?24:160)
+ const available=Math.max(100,Math.floor(room/(single?1:2)))
+ const whole=Math.max(80,Math.floor((stage.clientHeight-36)*ratio))
+ const base=fit||!doc?Math.min(available,whole):Math.min(available,Math.max(850,whole))
+ return Math.round(base*scale)
+}
 function layout(){
- const h=Math.min(stage.clientHeight-65,(stage.clientWidth*(innerWidth<=700?.89:.82))/(ratio*2))*scale
- book.style.height=h+'px';book.style.width=h*ratio*2+'px'
+ const w=pageWidth()
+ book.classList.toggle('single',single)
+ book.style.height=Math.round(w/ratio)+'px'
+ book.style.width=w*(single?1:2)+'px'
  $('#zoom').textContent=Math.round(scale*100)+'%'
- stage.classList.toggle('zoomed',scale>1)
+ $('#fit').setAttribute('aria-pressed',String(fit))
+ $('#fit').title=fit?'Fit to width':'Fit whole page'
+ stage.classList.toggle('zoomed',!!doc||scale>1)
  stage.style.touchAction=scale>1?'auto':'pan-y'
+}
+function refresh(){
+ layout()
+ clearTimeout(redraw)
+ if(!doc)return
+ redraw=setTimeout(()=>{
+   if(busy)return refresh()
+   const changed=single!==narrow()
+   if(changed){single=narrow();views=spreads()}
+   show(index,false)
+ },140)
 }
 async function leaf(n,i){
  const el=document.createElement('div')
@@ -26,10 +51,14 @@ async function leaf(n,i){
  if(!doc)el.append(sample(n))
  else{
  const p=await doc.getPage(n+1),v=p.getViewport({scale:1})
- const viewport=p.getViewport({scale:Math.min(2600/Math.max(v.width,v.height),Math.sqrt(4000000/v.width/v.height))})
+ // Render at native display density, supersampling low-density screens.
+ const width=pageWidth()
+ const density=devicePixelRatio<1.5?devicePixelRatio*2:devicePixelRatio
+ const desired=Math.min(width/v.width,Math.round(width/ratio)/v.height)*density
+ const viewport=p.getViewport({scale:Math.min(desired,4096/Math.max(v.width,v.height),Math.sqrt(6500000/v.width/v.height))})
  const c=document.createElement('canvas')
- c.width=viewport.width;c.height=viewport.height
- await p.render({canvasContext:c.getContext('2d'),viewport}).promise
+ c.width=Math.ceil(viewport.width);c.height=Math.ceil(viewport.height)
+ await p.render({canvasContext:c.getContext('2d',{alpha:false}),viewport}).promise
  el.append(c);p.cleanup()
  }
  return el
@@ -37,6 +66,7 @@ async function leaf(n,i){
 function notice(s){clearTimeout(timer);msg.hidden=false;msg.textContent=s;timer=setTimeout(()=>msg.hidden=true,4500)}
 
 function spreads(){
+ if(single)return Array.from({length:count},(_,n)=>[null,n])
  const list=[[null,0]]
  for(let i=1;i<count-1;i+=2)list.push([i,i+1<count-1?i+1:count])
  if(count>1)list.push([count-1,null])
@@ -54,10 +84,16 @@ async function show(n,animate=true){
  const pair=views[target]
  const fresh=await Promise.all(pair.map(leaf))
  layout()
+ if(animate)stage.scrollTop=0
  if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-   await flip(book,visible,fresh,Math.sign(target-position),offset(views[position]),offset(pair))
+   const dir=Math.sign(target-position)
+   if(single){
+     const before=dir>0?visible:[visible[1],null]
+     const after=dir>0?[fresh[1],null]:fresh
+     await flip(book,before,after,dir,-dir*.5,dir*.5)
+   }else await flip(book,visible,fresh,dir,offset(views[position]),offset(pair))
  }
- for(const el of fresh)if(el&&offset(pair))el.style.left='25%'
+ for(const el of fresh)if(el&&offset(pair))el.style.left=single?'0':'25%'
  book.replaceChildren(...fresh.filter(Boolean))
  visible=fresh
  position=target
@@ -86,12 +122,13 @@ book.onpointerup=e=>{
  else if(position===views.length-1)move(-1)
  else move(e.clientX<book.getBoundingClientRect().left+book.clientWidth/2?-1:1)
 }
-function zoom(z){scale=Math.max(.5,Math.min(3,z));layout();stage.scrollLeft=(stage.scrollWidth-stage.clientWidth)/2}
+function zoom(z){scale=Math.max(.5,Math.min(3,z));refresh();stage.scrollLeft=(stage.scrollWidth-stage.clientWidth)/2}
 $('#minus').onclick=()=>zoom(scale-.25)
 $('#plus').onclick=()=>zoom(scale+.25)
 $('#zoom').onclick=()=>zoom(1)
+$('#fit').onclick=()=>{fit=!fit;zoom(1);stage.scrollTop=0}
 $('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
-window.onresize=layout
+window.onresize=refresh
 async function openFile(file,id=''){
  if(!file)return
  if(busy)return notice('Please try again when the page finishes turning.')
@@ -116,6 +153,7 @@ window.ondrop=e=>{e.preventDefault();if(!dialog.open)openFile(e.dataTransfer.fil
 
 
 function resetBook(){
+ single=narrow();fit=false;stage.scrollTop=0;stage.scrollLeft=0
  views=spreads()
  position=0
  show(0,false)
